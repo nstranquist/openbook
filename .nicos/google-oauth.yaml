@@ -1,0 +1,15 @@
+# Sign in with Google — value-free manifest (no secrets; safe to commit).
+# Credentials live in the vault scope google-oauth.<client>.
+#   ndev stack auth google plan|bind|publish|doctor --project-root .
+schema: nicos.auth.google.v1
+product: product.openbook
+lane: convex-auth
+environments:
+    - name: development
+      client: shared-dev
+      gcp_project: nicos-apps
+      site_url: http://localhost:5173
+      redirect_uris:
+        - http://127.0.0.1:3211/api/auth/callback/google
+      publish:
+        target: convex

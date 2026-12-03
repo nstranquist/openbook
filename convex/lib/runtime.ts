@@ -33,11 +33,16 @@ export function productionConfigurationIssues(): string[] {
   if (!release || release === "dev" || release === "unknown") issues.push("OPENBOOK_RELEASE");
   if (!isHTTPSOrigin(value("SITE_URL"))) issues.push("SITE_URL");
   if (!isHTTPSOrigin(value("CONVEX_SITE_URL"))) issues.push("CONVEX_SITE_URL");
-  if (value("OPENBOOK_AUTH_MODE") !== "clerk") issues.push("OPENBOOK_AUTH_MODE");
-  if (!isHTTPSOrigin(value("CLERK_JWT_ISSUER_DOMAIN"))) {
-    issues.push("CLERK_JWT_ISSUER_DOMAIN");
+  const authMode = value("OPENBOOK_AUTH_MODE") || "convex-auth";
+  if (authMode !== "convex-auth" && authMode !== "clerk") {
+    issues.push("OPENBOOK_AUTH_MODE");
   }
-  if (!value("CLERK_SECRET_KEY").startsWith("sk_live_")) issues.push("CLERK_SECRET_KEY");
+  if (authMode === "clerk") {
+    if (!isHTTPSOrigin(value("CLERK_JWT_ISSUER_DOMAIN"))) {
+      issues.push("CLERK_JWT_ISSUER_DOMAIN");
+    }
+    if (!value("CLERK_SECRET_KEY").startsWith("sk_live_")) issues.push("CLERK_SECRET_KEY");
+  }
   const mediaSecret = value("MEDIA_SIGNING_SECRET");
   if (mediaSecret.length < 32 || mediaSecret === value("SITE_URL")) {
     issues.push("MEDIA_SIGNING_SECRET");

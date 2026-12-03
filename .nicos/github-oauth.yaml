@@ -1,0 +1,15 @@
+# Sign in with GitHub — value-free manifest (no secrets; safe to commit).
+# Credentials live in the vault scope github-oauth.<client>.
+#   ndev stack auth github plan|register|bind|publish|doctor --project-root .
+schema: nicos.auth.github.v1
+product: product.openbook
+lane: convex-auth
+environments:
+    - name: development
+      client: shared-dev
+      app_type: github-app
+      site_url: http://localhost:5173
+      redirect_uris:
+        - http://127.0.0.1:3211/api/auth/callback/github
+      publish:
+        target: convex

@@ -1,8 +1,6 @@
 import { Password } from "@convex-dev/auth/providers/Password";
 import { ConvexCredentials } from "@convex-dev/auth/providers/ConvexCredentials";
 import { Email } from "@convex-dev/auth/providers/Email";
-import GitHub from "@auth/core/providers/github";
-import Google from "@auth/core/providers/google";
 import {
   convexAuth,
   getAuthUserId,
@@ -10,6 +8,7 @@ import {
   retrieveAccount,
 } from "@convex-dev/auth/server";
 import { configuredAuthMode } from "./lib/authIdentity";
+import { oauthProviders } from "./lib/googleAuth";
 
 const resendKey = process.env.RESEND_API_KEY;
 function mailer(id: string, subject: string) {
@@ -81,7 +80,6 @@ export const { auth, signIn, signOut, store, isAuthenticated } = convexAuth({
   providers: configuredAuthMode() === "convex-auth" ? [
     Password({ reset: resetEmail, verify: verifyEmail }),
     PasswordChange(),
-    GitHub,
-    Google,
+    ...oauthProviders(process.env),
   ] : [],
 });

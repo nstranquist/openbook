@@ -7,9 +7,6 @@ type AuthCtx = Pick<QueryCtx | MutationCtx, "auth" | "db">;
 
 export function configuredAuthMode(): "convex-auth" | "clerk" {
   if (process.env.OPENBOOK_AUTH_MODE === "clerk") return "clerk";
-  if (process.env.OPENBOOK_ENV === "production") {
-    throw new Error("Production authentication requires Clerk");
-  }
   return "convex-auth";
 }
 

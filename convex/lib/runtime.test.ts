@@ -20,10 +20,31 @@ describe("production runtime contract", () => {
     process.env.OPENBOOK_ENV = "production";
     delete process.env.OPENBOOK_AUTH_MODE;
     expect(productionConfigurationIssues()).toContain("MEDIA_SIGNING_SECRET");
-    expect(() => configuredAuthMode()).toThrow("Production authentication requires Clerk");
+    expect(configuredAuthMode()).toBe("convex-auth");
     expect(() => requireProductionSecret("MEDIA_SIGNING_SECRET", "dev")).toThrow(
       "MEDIA_SIGNING_SECRET is required in production",
     );
+  });
+
+  it("accepts an explicit convex-auth production backend contract", () => {
+    const longTestValue = "not-secret-".repeat(4);
+    Object.assign(process.env, {
+      OPENBOOK_ENV: "production",
+      OPENBOOK_RELEASE: "release-123",
+      SITE_URL: "https://openbook.example.com",
+      CONVEX_SITE_URL: "https://actions.openbook.example.com",
+      OPENBOOK_AUTH_MODE: "convex-auth",
+      MEDIA_SIGNING_SECRET: longTestValue,
+      OPERATOR_USER_IDS: "user_1",
+      EMAIL_PROVIDER: "resend",
+      RESEND_API_KEY: "re_live",
+      EMAIL_FROM: "Openbook <mail@example.com>",
+      OPENBOOK_BILLING_MODE: "disabled",
+      OPENBOOK_PUSH_MODE: "disabled",
+      OPENBOOK_SYNTHETIC_KEY: longTestValue,
+      CLIENT_ERROR_HASH_SECRET: longTestValue,
+    });
+    expect(productionConfigurationIssues()).toEqual([]);
   });
 
   it("accepts an explicit production backend contract", () => {
